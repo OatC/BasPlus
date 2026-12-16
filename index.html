@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en" id="htmlRoot">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BAS+ Prototype — Front-End Only (Section 3)</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<header class="app-header" role="banner">
+  <div class="brand" aria-label="BAS Plus UTM shuttle">
+    <span class="brand-mark" aria-hidden="true">🚌</span>
+    <div>
+      <strong>BAS+</strong>
+      <span class="brand-sub" data-i18n="brandSub">UTM Shuttle • Skudai</span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <div class="lang-toggle" role="group" aria-label="Language / Bahasa">
+      <button id="langEn" class="lang-btn is-active" aria-pressed="true">EN</button>
+      <button id="langBm" class="lang-btn" aria-pressed="false">BM</button>
+    </div>
+    <span id="netBadge" class="badge badge-ok" role="status">● Online</span>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- ===== LEFT: PHONE / SCREENS ===== -->
+  <main id="main" class="phone-wrap" aria-label="BAS Plus screens">
+    <div class="phone" role="region" aria-label="Phone preview">
+
+      <!-- S1 Permission -->
+      <section id="screen-permission" class="screen is-active" aria-labelledby="s1-title">
+        <div class="screen-head">
+          <h2 id="s1-title" data-i18n="s1Title">Before we start</h2>
+          <p class="muted" data-i18n="s1Sub">We need 3 permissions. You can change them later.</p>
+        </div>
+        <div class="perm-card">
+          <h3>📍 <span data-i18n="permLoc">Location</span></h3>
+          <p data-i18n="permLocWhy">To know your stop and show the correct ETA.</p>
+          <span class="chip chip-ok" data-i18n="reasonShown">Reason shown ✓</span>
+        </div>
+        <div class="perm-card">
+          <h3>🔵 <span data-i18n="permBle">Bluetooth</span></h3>
+          <p data-i18n="permBleWhy">To detect your bus within 10 m and open your pass.</p>
+        </div>
+        <div class="perm-card">
+          <h3>🔔 <span data-i18n="permNotif">Notifications</span></h3>
+          <p data-i18n="permNotifWhy">To alert you 5 minutes before the bus arrives. Once only.</p>
+        </div>
+        <button class="btn btn-primary" id="allowAllBtn" data-i18n="allowAll">Allow all</button>
+        <button class="btn btn-ghost" id="notNowBtn" data-i18n="notNow">Not now — use manually</button>
+        <p class="a11y-note" data-i18n="a11yNote">Contrast 16.1:1 • Buttons 48 dp • Screen-reader labels on</p>
+      </section>
+
+      <!-- S2 Next bus -->
+      <section id="screen-nextbus" class="screen" aria-labelledby="s2-title">
+        <div class="screen-head row">
+          <button class="icon-btn" data-go="screen-permission" aria-label="Back to permissions">←</button>
+          <h2 id="s2-title" data-i18n="s2Title">Next bus</h2>
+          <button class="icon-btn" data-go="screen-settings" aria-label="Open settings">⚙</button>
+        </div>
+
+        <div id="arrivalBanner" class="banner banner-arrival" hidden role="alert">
+          <strong data-i18n="arrivalTitle">Your bus arrives soon</strong>
+          <span id="arrivalText">4 min</span>
+          <div class="banner-actions">
+            <button class="btn btn-small btn-primary" id="bannerSnooze" data-i18n="snooze1h">Snooze 1 hour</button>
+            <button class="btn btn-small btn-ghost" id="bannerNotToday" data-i18n="notToday">Not today</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row-between">
+            <strong>Stop: Library / Perpustakaan</strong>
+            <span id="onTimeChip" class="chip chip-ok">● On time / Tepat</span>
+          </div>
+          <p class="muted">Route A • Bus BAS-03</p>
+        </div>
+
+        <div class="card eta-card" aria-live="polite">
+          <div class="eta-big"><span id="etaValue">4</span> <span data-i18n="min">min</span></div>
+          <p id="etaConfidence" class="muted">Confidence: High • Updated 8 s ago</p>
+          <span id="freshChip" class="chip chip-ok">✓ Fresh / Segar</span>
+        </div>
+
+        <div class="card">
+          <strong data-i18n="mapTitle">Map</strong>
+          <p class="muted" id="mapLegend">▲ Bus BAS-03 — 120 m away • ● On time = circle + ✓ | ▲ Late = triangle + !</p>
+          <div class="map-fake" aria-hidden="true"><span class="bus-dot">▲</span><span class="stop-dot">●</span></div>
+        </div>
+
+        <div id="walkingBox" class="card" hidden>
+          <strong>➜ <span data-i18n="walkToStop">Walk to stop — 80 m</span></strong>
+          <p class="muted" data-i18n="walkHint">Shown automatically when you are walking (R4).</p>
+        </div>
+
+        <button class="btn btn-primary" id="showPassBtn" data-i18n="showPass">Show bus pass</button>
+        <button class="btn btn-ghost" data-go="screen-why" data-i18n="whyAlert">Why this alert?</button>
+      </section>
+
+      <!-- S3 Bus pass -->
+      <section id="screen-pass" class="screen" aria-labelledby="s3-title">
+        <div class="screen-head row">
+          <h2 id="s3-title" data-i18n="s3Title">Bus pass</h2>
+          <span class="chip chip-ok" data-i18n="offlineOk">Offline OK ✓</span>
+        </div>
+        <div class="qr" role="img" aria-label="QR code for bus pass, student A123456">QR<br><small>BAS+ • A123456</small></div>
+        <div class="card center">
+          <strong data-i18n="showToDriver">Show this to the driver</strong>
+          <p class="muted" id="passCacheNote">Works offline • Cached 2 min ago</p>
+        </div>
+        <button class="btn btn-primary" id="closePassBtn" data-i18n="closePass">✕ Close pass</button>
+        <button class="btn btn-ghost" data-go="screen-nextbus" data-i18n="backToNext">← Back to next bus</button>
+        <p class="a11y-note" data-i18n="closeNote">Close is 48 dp, always visible. Back button never blocked.</p>
+      </section>
+
+      <!-- S4 Offline -->
+      <section id="screen-offline" class="screen" aria-labelledby="s4-title">
+        <div class="screen-head row">
+          <h2 id="s4-title" data-i18n="s4Title">Offline</h2>
+          <span class="chip chip-err">● Offline</span>
+        </div>
+        <div class="card">
+          <strong data-i18n="noConn">No connection</strong>
+          <p class="muted" id="offlineNote">Last update 3 min ago. ETA may be wrong.</p>
+        </div>
+        <div class="card">
+          <strong><span data-i18n="lastEta">Last known ETA</span>: <span id="offlineEta">6 min</span></strong>
+          <p class="muted">Bus BAS-03 • <span id="offlineSeen">Last seen 3 min ago</span></p>
+          <span class="chip chip-warn">Low confidence</span>
+        </div>
+        <div class="card">
+          <strong data-i18n="passStillWorks">Your bus pass still works</strong>
+          <p class="muted" data-i18n="cachedQr">Cached QR available offline.</p>
+        </div>
+        <button class="btn btn-primary" id="cachedPassBtn" data-i18n="showCached">Show cached pass</button>
+        <button class="btn btn-ghost" id="retryBtn" data-i18n="retry">Retry</button>
+      </section>
+
+      <!-- S5 Why -->
+      <section id="screen-why" class="screen" aria-labelledby="s5-title">
+        <div class="screen-head row">
+          <button class="icon-btn" data-go="screen-nextbus" aria-label="Back">←</button>
+          <h2 id="s5-title" data-i18n="s5Title">Why this alert?</h2>
+        </div>
+        <div class="card">
+          <strong id="whyTitle">Alert: “Bus in 4 minutes”</strong>
+          <p class="muted" id="whyRule">Rule R2 fired once.</p>
+        </div>
+        <div class="card">
+          <strong data-i18n="evidence">Evidence</strong>
+          <ul id="whyEvidence" class="evidence-list">
+            <li>ETA 4 min (≤5 min) ✓</li>
+            <li>Location: At stop, High, 8 s ago ✓</li>
+            <li>Bus nearby: No (BLE not yet) — correct</li>
+            <li>Network: Online ✓</li>
+          </ul>
+        </div>
+        <div class="card">
+          <strong data-i18n="whatNext">What happens next?</strong>
+          <p class="muted" data-i18n="whatNextText">We will not repeat this alert. Next check in 10 min or if ETA changes &gt;2 min.</p>
+        </div>
+        <button class="btn btn-primary" id="whySnooze" data-i18n="snooze1h">Snooze 1 hour</button>
+        <button class="btn btn-ghost" id="whyNotToday" data-i18n="notToday">Not taking bus today</button>
+      </section>
+
+      <!-- S6 Settings -->
+      <section id="screen-settings" class="screen" aria-labelledby="s6-title">
+        <div class="screen-head row">
+          <button class="icon-btn" data-go="screen-nextbus" aria-label="Back">←</button>
+          <h2 id="s6-title" data-i18n="s6Title">Settings</h2>
+        </div>
+        <div class="card">
+          <strong data-i18n="alertsToday">Alerts today</strong>
+          <label class="check"><input type="checkbox" id="notifToggle" checked> <span data-i18n="notifOn">Notifications on</span></label>
+          <label class="check"><input type="checkbox" id="snoozeToggle"> <span data-i18n="notToday">Not taking bus today</span></label>
+        </div>
+        <div class="card">
+          <strong data-i18n="language">Language / Bahasa</strong>
+          <label class="check"><input type="radio" name="lang" value="en" checked> English</label>
+          <label class="check"><input type="radio" name="lang" value="bm"> Bahasa Melayu</label>
+        </div>
+        <div class="card">
+          <strong data-i18n="privacy">Privacy</strong>
+          <p class="muted" data-i18n="privacyText">Location kept 30 days (was 6 months). Share with operator: OFF (opt-in only).</p>
+          <label class="check"><input type="checkbox" id="shareToggle"> <span data-i18n="shareOptIn">Share with bus operator (opt-in)</span></label>
+        </div>
+        <button class="btn btn-primary" id="deleteBtn" data-i18n="deleteData">Delete my data</button>
+        <p class="muted center" id="deleteMsg" hidden data-i18n="deleteConfirm">Are you sure? This deletes location history. Tap again to confirm.</p>
+        <button class="btn btn-danger" id="deleteConfirmBtn" hidden data-i18n="deleteConfirmBtn">Yes, delete now</button>
+      </section>
+
+    </div>
+    <p class="contrast-badge" id="contrastBadge">Text #1A1A1A on #FFFFFF = 16.1:1 ✓ WCAG AA (≥4.5:1) • Buttons 48 dp</p>
+  </main>
+
+  <!-- ===== RIGHT: DEMO PANEL ===== -->
+  <aside class="demo-panel" aria-label="Demo panel — simulate context">
+    <h2>🧪 <span data-i18n="demoTitle">Demo panel</span></h2>
+    <p class="muted" data-i18n="demoSub">Move sliders / tap buttons. Screens react automatically (R1, R2, R4, R5). No backend.</p>
+
+    <div class="control">
+      <label for="etaRange"><span data-i18n="etaLabel">ETA (minutes)</span>: <strong id="etaOut">4</strong></label>
+      <input type="range" id="etaRange" min="0" max="20" value="4" step="1">
+    </div>
+
+    <div class="control">
+      <label for="freshRange"><span data-i18n="freshLabel">Location age (seconds)</span>: <strong id="freshOut">8</strong></label>
+      <input type="range" id="freshRange" min="0" max="180" value="8" step="1">
+    </div>
+
+    <div class="control">
+      <label for="confSelect" data-i18n="confLabel">Confidence</label>
+      <select id="confSelect">
+        <option value="high" selected>High</option>
+        <option value="medium">Medium</option>
+        <option value="low">Low</option>
+      </select>
+    </div>
+
+    <div class="control">
+      <label for="locSelect" data-i18n="locLabel">Student location</label>
+      <select id="locSelect">
+        <option value="stop" selected>At a stop</option>
+        <option value="walking">Walking</option>
+        <option value="onbus">On the bus</option>
+        <option value="unknown">Unknown</option>
+      </select>
+    </div>
+
+    <div class="control btn-row">
+      <button class="btn btn-small btn-ghost" id="bleBtn" aria-pressed="false">BLE: Bus nearby? No</button>
+      <button class="btn btn-small btn-ghost" id="netBtn" aria-pressed="true">Network: Online</button>
+    </div>
+
+    <div class="control btn-row">
+      <button class="btn btn-small btn-ghost" id="batteryBtn" aria-pressed="false">Battery: 80%</button>
+      <button class="btn btn-small btn-ghost" id="snoozeBtn" aria-pressed="false">Snooze today: Off</button>
+    </div>
+
+    <div class="rule-log" aria-live="polite">
+      <strong data-i18n="ruleLog">Rule log (auto)</strong>
+      <ul id="ruleLogList"><li>Ready. Try ETA ≤5 or BLE = Yes.</li></ul>
+    </div>
+
+    <details class="help">
+      <summary data-i18n="howTo">How to test (30 seconds)</summary>
+      <ol>
+        <li data-i18n="step1">Set ETA to 3 → arrival banner appears (R2).</li>
+        <li data-i18n="step2">Tap “BLE: Bus nearby? Yes” → bus pass opens (R1).</li>
+        <li data-i18n="step3">Tap “Network: Offline” → offline screen (R5).</li>
+        <li data-i18n="step4">Set Location = Walking → walking arrow (R4).</li>
+      </ol>
+    </details>
+  </aside>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
